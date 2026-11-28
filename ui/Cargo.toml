@@ -5,5 +5,5 @@ edition = "2024"
 
 [dependencies]
 functions = { path = "../functions" }
-bevy = { version = "0.20.0", default-features = false, features = ["ui"] }
+bevy = { version = "0.20.1", default-features = false, features = ["ui"] }
 proc-macros = { path = "../proc-macros" }

@@ -65,25 +65,27 @@ fn on_add_animate(
                     InitialAnimateValue::Translate(start) => {
                         commands
                             .entity(entity)
-                            .insert(transform.with_translation(*start));
+                            .try_insert(transform.with_translation(*start));
                     }
                     InitialAnimateValue::Rotate(start) => {
                         commands
                             .entity(entity)
-                            .insert(transform.with_rotation(*start));
+                            .try_insert(transform.with_rotation(*start));
                     }
                     InitialAnimateValue::Scale(start) => {
-                        commands.entity(entity).insert(transform.with_scale(*start));
+                        commands
+                            .entity(entity)
+                            .try_insert(transform.with_scale(*start));
                     }
                     // Handled below
                     InitialAnimateValue::UiTranslate(..) => {}
                     InitialAnimateValue::UiRotate(start) => {
                         ui_transform.rotation = *start;
-                        commands.entity(entity).insert(ui_transform);
+                        commands.entity(entity).try_insert(ui_transform);
                     }
                     InitialAnimateValue::UiScale(start) => {
                         ui_transform.scale = *start;
-                        commands.entity(entity).insert(ui_transform);
+                        commands.entity(entity).try_insert(ui_transform);
                     }
                 }
             }
@@ -92,7 +94,7 @@ fn on_add_animate(
             if let InitialAnimateValue::UiTranslate(start) = init {
                 commands
                     .entity(entity)
-                    .insert(AnimatableUiTranslation(*start));
+                    .try_insert(AnimatableUiTranslation(*start));
             }
         }
 
@@ -102,7 +104,7 @@ fn on_add_animate(
             .entity(entity)
             // TODO: repeatable animations?
             .remove::<Animate>()
-            .insert((
+            .try_insert((
                 player,
                 AnimationGraphHandle(graph_handle),
                 animate.target_id,

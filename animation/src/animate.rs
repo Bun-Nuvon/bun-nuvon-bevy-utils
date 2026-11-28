@@ -13,6 +13,8 @@ use bevy::{
     utils::default,
 };
 
+use std::fmt::Debug;
+
 /// Initial component value to set before the animation starts.
 /// This should usually be ignored when working with custom animations.
 #[derive(Clone, Debug, PartialEq, Reflect)]
@@ -70,7 +72,7 @@ impl Animate {
     ) -> Self
     where
         P: AnimatableProperty + Clone,
-        P::Property: Clone + std::fmt::Debug + FromReflect + GetTypeRegistration + Typed,
+        P::Property: Clone + Debug + FromReflect + GetTypeRegistration + Typed,
         AnimatableKeyframeCurve<P::Property>: Curve<P::Property>,
         EasingCurve<<P as AnimatableProperty>::Property>:
             Curve<<P as AnimatableProperty>::Property>,
