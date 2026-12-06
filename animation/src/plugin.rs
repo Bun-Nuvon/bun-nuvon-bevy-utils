@@ -5,6 +5,7 @@ use bevy::{
     },
     app::{App, Plugin, PreUpdate},
     asset::Assets,
+    camera::visibility::Visibility,
     ecs::{
         lifecycle::Add,
         observer::On,
@@ -94,7 +95,13 @@ fn on_add_animate(
             if let InitialAnimateValue::UiTranslate(start) = init {
                 commands
                     .entity(entity)
-                    .try_insert(AnimatableUiTranslation(*start));
+                    .try_insert((AnimatableUiTranslation(*start), Visibility::Hidden));
+                // Maybe turn this into a setting? Or fix the problem in a better way...
+                commands
+                    .delayed()
+                    .secs(0.01)
+                    .entity(entity)
+                    .try_insert(Visibility::Inherited);
             }
         }
 
