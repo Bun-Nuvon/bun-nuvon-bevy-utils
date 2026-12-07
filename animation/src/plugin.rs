@@ -3,12 +3,12 @@ use bevy::{
         AnimatedBy, AnimationClip, AnimationPlayer,
         graph::{AnimationGraph, AnimationGraphHandle},
     },
-    app::{App, Plugin, PreUpdate},
+    app::{App, Plugin, Update},
     asset::Assets,
-    camera::visibility::Visibility,
     ecs::{
         lifecycle::Add,
         observer::On,
+        query::Changed,
         system::{Commands, Populated, Query, ResMut},
     },
     time::DelayedCommandsExt,
@@ -23,13 +23,16 @@ pub struct AnimationPlugin;
 
 impl Plugin for AnimationPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PreUpdate, sync_animatable_ui_translation)
+        app.add_systems(Update, sync_animatable_ui_translation)
             .add_observer(on_add_animate);
     }
 }
 
 fn sync_animatable_ui_translation(
-    mut query: Populated<(&mut UiTransform, &AnimatableUiTranslation)>,
+    mut query: Populated<
+        (&mut UiTransform, &AnimatableUiTranslation),
+        Changed<AnimatableUiTranslation>,
+    >,
 ) {
     query
         .par_iter_mut()
@@ -95,13 +98,7 @@ fn on_add_animate(
             if let InitialAnimateValue::UiTranslate(start) = init {
                 commands
                     .entity(entity)
-                    .try_insert((AnimatableUiTranslation(*start), Visibility::Hidden));
-                // Maybe turn this into a setting? Or fix the problem in a better way...
-                commands
-                    .delayed()
-                    .secs(0.01)
-                    .entity(entity)
-                    .try_insert(Visibility::Inherited);
+                    .try_insert(AnimatableUiTranslation(*start));
             }
         }
 
