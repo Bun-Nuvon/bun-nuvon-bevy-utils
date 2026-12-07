@@ -2,6 +2,7 @@ use bevy::{
     animation::{
         AnimationClip, AnimationTargetId, animated_field,
         animation_curves::{AnimatableCurve, AnimatableKeyframeCurve, AnimatableProperty},
+        graph::AnimationNodeIndex,
     },
     asset::uuid::Uuid,
     curve::{Curve, CurveExt, EaseFunction, EasingCurve, interval},
@@ -44,18 +45,26 @@ pub struct Animate {
     ///
     /// **Do not change this after using a helper function or things will break**
     pub target_id: AnimationTargetId,
+    /// The animation node index for the animation player
+    pub node_index: Option<AnimationNodeIndex>,
     /// The delay of the animation
     pub delay: f32,
     /// Set an initial value for the component to animate to prevent a jump when the animation starts.
-    /// You can probably ignore this if you are making a custom animation.
+    /// You can probably ignore this if you are making a custom animation
     pub init: Option<InitialAnimateValue>,
+    /// Whether to remove this component after the animation has finished
+    pub remove_on_finish: bool,
 }
 
 impl Default for Animate {
     fn default() -> Self {
         Self {
             target_id: AnimationTargetId(Uuid::default()),
-            ..default()
+            animation: AnimationClip::default(),
+            node_index: None,
+            delay: 0.0,
+            init: None,
+            remove_on_finish: true,
         }
     }
 }
@@ -95,8 +104,8 @@ impl Animate {
         Self {
             animation,
             target_id,
-            delay: 0.0,
             init: init.into(),
+            ..default()
         }
     }
 
@@ -177,6 +186,12 @@ impl Animate {
     /// Add delay to the animation
     pub fn with_delay(mut self, delay: f32) -> Self {
         self.delay = delay;
+        self
+    }
+
+    /// Change whether to remove this component after the animation has finished
+    pub fn remove_on_finish(mut self, remove_on_finish: bool) -> Self {
+        self.remove_on_finish = remove_on_finish;
         self
     }
 }
