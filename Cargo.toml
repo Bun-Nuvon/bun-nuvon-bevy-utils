@@ -3,7 +3,7 @@ members = ["animation", "functions", "proc-macros", "ui"]
 
 [package]
 name = "bun-nuvon-bevy-utils"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 description = "Utility library for Bun-Nuvon games made with Bevy"
 homepage = "https://github.com/Bun-Nuvon/bun-nuvon-bevy-utils"
@@ -12,9 +12,14 @@ repository = "https://github.com/Bun-Nuvon/bun-nuvon-bevy-utils"
 
 [dependencies]
 animation = { path = "animation", optional = true }
+bevy = { workspace = true }
 functions = { path = "functions" }
 proc-macros = { path = "proc-macros" }
 ui = { path = "ui", optional = true }
+
+
+[workspace.dependencies]
+bevy = { version = "0.20.1", default-features = false }
 
 [features]
 default = ["animation", "ui"]
